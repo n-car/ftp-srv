@@ -26,7 +26,7 @@ describe('Connector - Passive //', function () {
   let sandbox;
 
   before(() => {
-  sandbox = sinon.sandbox.create();
+  sandbox = sinon.createSandbox();
   });
 
   beforeEach(() => {

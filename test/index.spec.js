@@ -25,7 +25,7 @@ describe('Integration', function () {
   });
 
   beforeEach(() => {
-  sandbox = sinon.sandbox.create();
+  sandbox = sinon.createSandbox();
   });
 
   afterEach(() => sandbox.restore());
@@ -195,7 +195,7 @@ describe('Integration', function () {
           const fileExists = fs.existsSync(fsPath);
           if (fileExists) {
             // Fallback cleanup: ensure we don't leave residue between suites
-            try { fs.unlinkSync(fsPath); } catch (e) { /* ignore cleanup errors */ }
+            try { fs.unlinkSync(fsPath); } catch { /* ignore cleanup errors */ }
           }
           done();
         });
@@ -364,8 +364,7 @@ describe('Integration', function () {
       client.mkdir('témp/first/second', (err) => {
         expect(err).to.not.exist;
         expect(fs.existsSync(path)).to.equal(true);
-
-  fs.rmSync(path, {recursive: true, force: true});
+        fs.rmSync(path, {recursive: true, force: true});
         done();
       });
     });
