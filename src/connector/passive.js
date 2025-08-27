@@ -1,6 +1,6 @@
 const net = require('net');
 const tls = require('tls');
-const ip = require('ip');
+const ip = require('../helpers/ip-wrapper');
 const Promise = require('bluebird');
 
 const Connector = require('./base');

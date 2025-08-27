@@ -314,15 +314,23 @@ describe('Integration', function () {
     });
 
     it('SITE CHMOD 700 awesome.txt', (done) => {
-      client.site('CHMOD 600 awesome.txt', (err) => {
-        expect(err).to.not.exist;
-        fs.stat(`${clientDirectory}/${name}/awesome.txt`, (fserr, stats) => {
-          expect(fserr).to.not.exist;
-          const mode = stats.mode.toString(8);
-          expect(/600$/.test(mode)).to.equal(true);
+      if (process.platform === 'win32') {
+        // On Windows, chmod does not reliably apply POSIX modes; skip assertion
+        client.site('CHMOD 600 awesome.txt', (err) => {
+          expect(err).to.not.exist;
           done();
         });
-      });
+      } else {
+        client.site('CHMOD 600 awesome.txt', (err) => {
+          expect(err).to.not.exist;
+          fs.stat(`${clientDirectory}/${name}/awesome.txt`, (fserr, stats) => {
+            expect(fserr).to.not.exist;
+            const mode = stats.mode.toString(8);
+            expect(/600$/.test(mode)).to.equal(true);
+            done();
+          });
+        });
+      }
     });
 
     it('DELE awesome.txt', (done) => {

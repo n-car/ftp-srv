@@ -38,8 +38,8 @@ describe('FileSystem', function () {
     it('gets correct relative path', function () {
       const result = fs._resolvePath('.');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/file/1/2/3'));
+  // Client paths are intentionally kept POSIX style for protocol consistency
+  expect(result.clientPath).to.equal('/file/1/2/3');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv/file/1/2/3'));
     });
@@ -47,8 +47,7 @@ describe('FileSystem', function () {
     it('gets correct relative path', function () {
       const result = fs._resolvePath('..');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/file/1/2'));
+  expect(result.clientPath).to.equal('/file/1/2');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv/file/1/2'));
     });
@@ -56,8 +55,7 @@ describe('FileSystem', function () {
     it('gets correct relative path', function () {
       const result = fs._resolvePath('other');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/file/1/2/3/other'));
+  expect(result.clientPath).to.equal('/file/1/2/3/other');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv/file/1/2/3/other'));
     });
@@ -65,8 +63,7 @@ describe('FileSystem', function () {
     it('gets correct absolute path', function () {
       const result = fs._resolvePath('/other');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/other'));
+  expect(result.clientPath).to.equal('/other');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv/other'));
     });
@@ -74,8 +71,7 @@ describe('FileSystem', function () {
     it('cannot escape root - unix', function () {
       const result = fs._resolvePath('../../../../../../../../../../..');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/'));
+  expect(result.clientPath).to.equal('/');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv'));
     });
@@ -83,8 +79,7 @@ describe('FileSystem', function () {
     it('cannot escape root - win', function () {
       const result = fs._resolvePath('.\\..\\..\\..\\..\\..\\..\\');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/'));
+  expect(result.clientPath).to.equal('/');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv'));
     });
@@ -92,8 +87,7 @@ describe('FileSystem', function () {
     it('cannot escape root - backslash prefix', function () {
       const result = fs._resolvePath('\\/../../../../../../');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/'));
+  expect(result.clientPath).to.equal('/');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv'));
     });
@@ -101,8 +95,7 @@ describe('FileSystem', function () {
     it('resolves to file', function () {
       const result = fs._resolvePath('/cool/file.txt');
       expect(result).to.be.an('object');
-      expect(result.clientPath).to.equal(
-        nodePath.normalize('/cool/file.txt'));
+  expect(result.clientPath).to.equal('/cool/file.txt');
       expect(result.fsPath).to.equal(
         nodePath.resolve('/tmp/ftp-srv/cool/file.txt'));
     });

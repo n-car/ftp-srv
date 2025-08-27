@@ -21,21 +21,25 @@ class FileSystem {
   }
 
   _resolvePath(path = '.') {
-    // Unix separators normalize nicer on both unix and win platforms
-    const resolvedPath = path.replace(WIN_SEP_REGEX, '/');
-
-    // Join cwd with new path
-    const joinedPath = nodePath.isAbsolute(resolvedPath)
-      ? nodePath.normalize(resolvedPath)
-      : nodePath.join('/', this.cwd, resolvedPath);
-
-    // Create local filesystem path using the platform separator
-    const fsPath = nodePath.resolve(nodePath.join(this.root, joinedPath)
+    // Normalize incoming path to POSIX style first
+    const incoming = (path || '.').replace(WIN_SEP_REGEX, '/');
+    // Build a base starting point (always POSIX root + current cwd without trailing slash)
+    const baseCwd = this.cwd.replace(WIN_SEP_REGEX, '/');
+    let raw;
+    if (incoming.startsWith('/')) raw = incoming; else raw = nodePath.posix.join('/', baseCwd, incoming);
+    // Split and sanitize traversal keeping root bound
+    const parts = raw.split('/');
+    const out = [];
+    for (const p of parts) {
+      if (!p || p === '.') continue;
+      if (p === '..') { if (out.length) out.pop(); continue; }
+      out.push(p);
+    }
+    const clientPath = '/' + out.join('/');
+    // Map to local fs path using platform separators
+    const fsPath = nodePath.resolve(nodePath.join(this.root, clientPath)
       .replace(UNIX_SEP_REGEX, nodePath.sep)
       .replace(WIN_SEP_REGEX, nodePath.sep));
-
-    // Create FTP client path using unix separator
-    const clientPath = joinedPath.replace(WIN_SEP_REGEX, '/');
 
     return {
       clientPath,
