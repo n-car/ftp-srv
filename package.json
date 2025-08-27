@@ -1,6 +1,6 @@
 {
   "name": "@n-car/ftp-srv",
-  "version": "5.0.0-fork.1",
+  "version": "5.1.0",
   "description": "Modern, extensible FTP Server",
   "keywords": [
     "ftp",
