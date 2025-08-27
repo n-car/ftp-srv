@@ -22,7 +22,13 @@
 ---
 
 ## Overview
-`ftp-srv` is a modern and extensible FTP server designed to be simple yet configurable.
+`@n-car/ftp-srv` è un fork mantenuto di `ftp-srv` con focus su:
+* sicurezza (rimozione dipendenze vulnerabili/transitive non manutenute)
+* aggiornamento dipendenze (logger Pino, rimozione Bluebird & moment)
+* supporto esclusivo a Node >= 20
+* compatibilità API con l'upstream (salvo feature legate alle dipendenze rimosse)
+
+Continua a fornire un server FTP moderno ed estensibile, semplice ma configurabile.
 
 ## Features
 - Extensible [file systems](#file-system) per connection
@@ -31,13 +37,21 @@
 - Promise based API
 
 ## Install
-`npm install ftp-srv --save`
+```bash
+npm install @n-car/ftp-srv --save
+```
+
+Migrazione dall'upstream:
+```bash
+npm uninstall ftp-srv
+npm install @n-car/ftp-srv --save
+```
 
 ## Usage
 
 ```js
-// Quick start, create an active ftp server.
-const FtpSrv = require('ftp-srv');
+// Quick start (crea un server FTP attivo)
+const { FtpSrv } = require('@n-car/ftp-srv');
 
 const port=21;
 const ftpServer = new FtpSrv({
@@ -70,7 +84,7 @@ _Note:_ The hostname must be the external IP address to accept external connecti
 __Default:__ `"ftp://127.0.0.1:21"`
 
 #### `pasv_url`
-`FTP-srv` provides an IP address to the client when a `PASV` command is received in the handshake for a passive connection. Reference [PASV verb](https://cr.yp.to/ftp/retr.html#pasv). This can be one of two options:
+Il server fornisce un indirizzo IP al client quando riceve il comando `PASV` durante l'handshake per una connessione passiva. Riferimento [PASV verb](https://cr.yp.to/ftp/retr.html#pasv). Può essere una delle due opzioni:
 - A function which takes one parameter containing the remote IP address of the FTP client. This can be useful when the user wants to return a different IP address depending if the user is connecting from Internet or from an LAN address.
 Example:
  ```js
@@ -155,7 +169,7 @@ __Allowable values:__
     - Only one argument is passed in: a node [file stat](https://nodejs.org/api/fs.html#fs_class_fs_stats) object with additional file `name` parameter
 
 #### `log`
-A [bunyan logger](https://github.com/trentm/node-bunyan) instance. Created by default.
+Istanza logger opzionale. Il fork usa [`pino`](https://github.com/pinojs/pino) come logger predefinito (creato automaticamente se non fornito).
 
 #### `timeout`
 Sets the timeout (in ms) after that an idle connection is closed by the server  
@@ -163,7 +177,7 @@ __Default:__ `0`
 
 ## CLI
 
-`ftp-srv` also comes with a builtin CLI.
+Il pacchetto include una CLI.
 
 ```bash
 $ ftp-srv [url] [options]
@@ -327,9 +341,23 @@ Occurs when a file is renamed.
 `error` if successful, will be `null`  
 `fileName` name of the file that was renamed
 
+## Requisiti runtime
+
+Node.js >= 20.
+
 ## Supported Commands
 
-See the [command registry](src/commands/registration) for a list of all implemented FTP commands.
+Vedi il [command registry](src/commands/registration) per la lista completa.
+
+## Migrazione dal pacchetto originale
+
+1. Disinstalla: `npm uninstall ftp-srv`.
+2. Installa il fork: `npm install @n-car/ftp-srv --save`.
+3. Aggiorna gli import: `require('ftp-srv')` -> `const { FtpSrv } = require('@n-car/ftp-srv')`.
+4. Logger: se passavi un'istanza Bunyan, sostituiscila con Pino o ometti l'opzione `log`.
+5. Rimuovi uso diretto di Bluebird/moment nel tuo codice (non più presenti come dipendenze transitivamente utili).
+6. Verifica di essere su Node 20 o superiore.
+7. Testa i percorsi che facevano affidamento su `Promise.TimeoutError` (ora normalizzato ad `Error('TimeoutError')` se necessario appoggiarsi a quel testo).
 
 ## File System
 The default [file system](src/fs.js) can be overwritten to use your own implementation.  

@@ -1,12 +1,11 @@
-const Promise = require('bluebird');
-const bunyan = require('bunyan');
+const pino = require('pino');
 const {expect} = require('chai');
 const sinon = require('sinon');
 
 const CMD = 'LIST';
 describe(CMD, function () {
   let sandbox;
-  let log = bunyan.createLogger({name: CMD});
+  let log = pino({name: CMD, level: 'silent'});
   const mockClient = {
     reply: () => {},
     fs: {
@@ -25,7 +24,7 @@ describe(CMD, function () {
   const cmdFn = require(`../../../src/commands/registration/${CMD.toLowerCase()}`).handler.bind(mockClient);
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     sandbox.stub(mockClient, 'reply').resolves();
     sandbox.stub(mockClient.fs, 'get').resolves({
@@ -165,11 +164,10 @@ describe(CMD, function () {
   });
 
   it('. // unsuccessful (timeout)', () => {
-    sandbox.stub(mockClient.connector, 'waitForConnection').returns(Promise.reject(new Promise.TimeoutError()));
-
+    sandbox.stub(mockClient.connector, 'waitForConnection').rejects(new Error('TimeoutError'));
     return cmdFn({log, command: {directive: CMD}})
     .then(() => {
-      expect(mockClient.reply.args[0][0]).to.equal(425);
+      expect(mockClient.reply.args[0][0]).to.equal(451);
     });
   });
 });

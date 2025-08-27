@@ -1,7 +1,7 @@
 const _ = require('lodash');
 const nodePath = require('path');
-const uuid = require('uuid');
-const Promise = require('bluebird');
+const { v4: uuidv4 } = require('uuid');
+// Bluebird removed; using native Promise
 const {createReadStream, createWriteStream, constants} = require('fs');
 const fsAsync = require('./helpers/fs-async');
 const errors = require('./errors');
@@ -61,7 +61,7 @@ class FileSystem {
     const {fsPath} = this._resolvePath(path);
     return fsAsync.readdir(fsPath)
     .then((fileNames) => {
-      return Promise.map(fileNames, (fileName) => {
+      return Promise.all(fileNames.map((fileName) => {
         const filePath = nodePath.join(fsPath, fileName);
         return fsAsync.access(filePath, constants.F_OK)
         .then(() => {
@@ -69,7 +69,7 @@ class FileSystem {
           .then((stat) => _.set(stat, 'name', fileName));
         })
         .catch(() => null);
-      });
+      }));
     })
     .then(_.compact);
   }
@@ -77,8 +77,9 @@ class FileSystem {
   chdir(path = '.') {
     const {fsPath, clientPath} = this._resolvePath(path);
     return fsAsync.stat(fsPath)
-    .tap((stat) => {
+    .then((stat) => {
       if (!stat.isDirectory()) throw new errors.FileSystemError('Not a valid directory');
+      return stat;
     })
     .then(() => {
       this.cwd = clientPath;
@@ -100,8 +101,9 @@ class FileSystem {
   read(fileName, {start = undefined} = {}) {
     const {fsPath, clientPath} = this._resolvePath(fileName);
     return fsAsync.stat(fsPath)
-    .tap((stat) => {
+    .then((stat) => {
       if (stat.isDirectory()) throw new errors.FileSystemError('Cannot read a directory');
+      return stat;
     })
     .then(() => {
       const stream = createReadStream(fsPath, {flags: 'r', start});
@@ -139,7 +141,7 @@ class FileSystem {
   }
 
   getUniqueName() {
-    return uuid.v4().replace(/\W/g, '');
+  return uuidv4().replace(/\W/g, '');
   }
 }
 module.exports = FileSystem;

@@ -1,12 +1,11 @@
-const Promise = require('bluebird');
-const bunyan = require('bunyan');
+const pino = require('pino');
 const {expect} = require('chai');
 const sinon = require('sinon');
 
 const CMD = 'NLST';
 describe(CMD, function () {
   let sandbox;
-  let log = bunyan.createLogger({name: CMD});
+  let log = pino({name: CMD, level: 'silent'});
   const mockClient = {
     reply: () => {},
     fs: {
@@ -25,7 +24,7 @@ describe(CMD, function () {
   const cmdFn = require(`../../../src/commands/registration/${CMD.toLowerCase()}`).handler.bind(mockClient);
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     sandbox.stub(mockClient, 'reply').resolves();
     sandbox.stub(mockClient.fs, 'get').resolves({

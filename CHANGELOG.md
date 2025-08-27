@@ -1,3 +1,19 @@
+# 5.0.0-fork.1 - 2025-08-27
+### Maintenance
+- Removed legacy dependencies `bluebird` and `moment` from runtime e test suite. Tutti i flussi async ora usano solo Promises native; formattazione date/tempo reimplementata con API `Date`.
+- Rimpiazzate utility Bluebird (`Promise.try`, `Promise.mapSeries`, `.tap`, timeouts/delays) con pattern nativi equivalenti (sequenza via `Array.reduce`, side-effect in `.then`, polling manuale per i timeout delle connessioni dati passive/attive).
+- Rimosso l'handling specifico di `Promise.TimeoutError`; i percorsi di timeout ora propagano un semplice `Error('TimeoutError')` (solo nei test per simulazione).
+- Adeguati i test: eliminato ogni uso di Bluebird; mantenuto `sinon.sandbox.create()` (la versione corrente di sinon non espone `createSandbox`).
+- Pulite le dipendenze: rimossi `bluebird` e `moment`; versione bump a `5.0.0-fork.1`.
+
+# 5.0.0-fork.0 - 2025-08-27
+### Breaking
+- Dropped support for Node <20; `engines.node` is now `>=20` (Node 18 is EOL). This enables using only modern core APIs without polyfills.
+
+### Maintenance
+- Logger migration: `bunyan` removed in favor of `pino` (smaller, no deprecated transitive deps).
+- Planned follow-up: replace remaining `fs.rmdirSync(...,{recursive:true})` in tests with `fs.rmSync` (already supported) and progressively remove Bluebird (will land in subsequent patch without further breaking changes).
+
 # Changelog
 
 All notable changes for the forked package `@n-car/ftp-srv`.

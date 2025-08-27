@@ -1,6 +1,5 @@
 const _ = require('lodash');
 const uuid = require('uuid');
-const Promise = require('bluebird');
 const EventEmitter = require('events');
 
 const BaseConnector = require('./connector/base');
@@ -44,7 +43,7 @@ class FtpConnection extends EventEmitter {
   _handleData(data) {
     const messages = _.compact(data.toString(this.encoding).split('\r\n'));
     this.log.trace(messages);
-    return Promise.mapSeries(messages, (message) => this.commands.handle(message));
+  return messages.reduce((p, message) => p.then(() => this.commands.handle(message)), Promise.resolve());
   }
 
   get ip() {
@@ -70,13 +69,13 @@ class FtpConnection extends EventEmitter {
   }
 
   close(code = 421, message = 'Closing connection') {
-    return Promise.resolve(code)
+  return Promise.resolve(code)
       .then((_code) => _code && this.reply(_code, message))
       .then(() => this.commandSocket && this.commandSocket.destroy());
   }
 
   login(username, password) {
-    return Promise.try(() => {
+  return Promise.resolve().then(() => {
       const loginListeners = this.server.listeners('login');
       if (!loginListeners || !loginListeners.length) {
         if (!this.server.options.anonymous) throw new errors.GeneralError('No "login" listener setup', 500);
@@ -97,7 +96,7 @@ class FtpConnection extends EventEmitter {
       if (typeof options === 'number') options = {code: options}; // allow passing in code as first param
       if (!Array.isArray(letters)) letters = [letters];
       if (!letters.length) letters = [{}];
-      return Promise.map(letters, (promise, index) => {
+      return Promise.all(letters.map((promise, index) => {
         return Promise.resolve(promise)
         .then((letter) => {
           if (!letter) letter = {};
@@ -122,7 +121,7 @@ class FtpConnection extends EventEmitter {
             return letter;
           });
         });
-      });
+      }));
     };
 
     const processLetter = (letter) => {
@@ -144,9 +143,7 @@ class FtpConnection extends EventEmitter {
     };
 
     return satisfyParameters()
-    .then((satisfiedLetters) => Promise.mapSeries(satisfiedLetters, (letter, index) => {
-      return processLetter(letter, index);
-    }))
+  .then((satisfiedLetters) => satisfiedLetters.reduce((p, letter, index) => p.then(() => processLetter(letter, index)), Promise.resolve()))
     .catch((error) => {
         this.log.error('Satisfy Parameters Error', { error: error.message });
     });

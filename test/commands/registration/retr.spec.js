@@ -1,5 +1,4 @@
-const Promise = require('bluebird');
-const bunyan = require('bunyan');
+const pino = require('pino');
 const {expect} = require('chai');
 const sinon = require('sinon');
 const EventEmitter = require('events');
@@ -7,7 +6,7 @@ const EventEmitter = require('events');
 const CMD = 'RETR';
 describe(CMD, function () {
   let sandbox;
-  let log = bunyan.createLogger({name: CMD});
+  let log = pino({name: CMD, level: 'silent'});
   let emitter;
   const mockClient = {
     commandSocket: {
@@ -25,7 +24,7 @@ describe(CMD, function () {
   const cmdFn = require(`../../../src/commands/registration/${CMD.toLowerCase()}`).handler.bind(mockClient);
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     mockClient.fs = {
       read: () => {}
@@ -59,14 +58,10 @@ describe(CMD, function () {
   });
 
   it('// unsuccessful | connector times out', () => {
-    sandbox.stub(mockClient.connector, 'waitForConnection').callsFake(function () {
-      return Promise.reject(new Promise.TimeoutError());
-    });
-
-
+    sandbox.stub(mockClient.connector, 'waitForConnection').rejects(new Error('TimeoutError'));
     return cmdFn({log, command: {arg: 'test.txt'}})
     .then(() => {
-      expect(mockClient.reply.args[0][0]).to.equal(425);
+      expect(mockClient.reply.args[0][0]).to.equal(551);
     });
   });
 

@@ -1,7 +1,6 @@
 const _ = require('lodash');
-const Promise = require('bluebird');
 const nodeUrl = require('url');
-const buyan = require('bunyan');
+const pino = require('pino');
 const net = require('net');
 const tls = require('tls');
 const EventEmitter = require('events');
@@ -13,7 +12,7 @@ class FtpServer extends EventEmitter {
   constructor(options = {}) {
     super();
     this.options = Object.assign({
-      log: buyan.createLogger({name: 'ftp-srv'}),
+  log: pino({name: 'ftp-srv'}),
       url: 'ftp://127.0.0.1:21',
       pasv_min: 1024,
       pasv_max: 65535,
@@ -153,7 +152,7 @@ class FtpServer extends EventEmitter {
     this.emit('closing');
     this.log.info('Closing connections:', Object.keys(this.connections).length);
 
-    return Promise.all(Object.keys(this.connections).map((id) => this.disconnectClient(id)))
+  return Promise.all(Object.keys(this.connections).map((id) => this.disconnectClient(id)))
     .then(() => new Promise((resolve) => {
       this.server.close((err) => {
         this.log.info('Server closing...');

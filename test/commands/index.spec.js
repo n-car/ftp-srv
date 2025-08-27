@@ -1,6 +1,5 @@
 const {expect} = require('chai');
-const Promise = require('bluebird');
-const bunyan = require('bunyan');
+const pino = require('pino');
 const sinon = require('sinon');
 
 const FtpCommands = require('../../src/commands');
@@ -10,8 +9,8 @@ describe('FtpCommands', function () {
   let commands;
   let mockConnection = {
     authenticated: false,
-    log: bunyan.createLogger({name: 'FtpCommands'}),
-    reply: () => Promise.resolve({}),
+  log: pino({name: 'FtpCommands', level: 'silent'}),
+  reply: () => Promise.resolve({}),
     server: {
       options: {
         blacklist: ['allo']
@@ -20,7 +19,7 @@ describe('FtpCommands', function () {
   };
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     commands = new FtpCommands(mockConnection);
 

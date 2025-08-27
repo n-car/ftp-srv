@@ -1,5 +1,4 @@
-const Promise = require('bluebird');
-const moment = require('moment');
+// bluebird & moment removed, using native Date
 
 module.exports = {
   directive: 'MDTM',
@@ -7,12 +6,14 @@ module.exports = {
     if (!this.fs) return this.reply(550, 'File system not instantiated');
     if (!this.fs.get) return this.reply(402, 'Not supported by file system');
 
-    return Promise.try(() => this.fs.get(command.arg))
+    return Promise.resolve().then(() => this.fs.get(command.arg))
     .then((fileStat) => {
-      const modificationTime = moment.utc(fileStat.mtime).format('YYYYMMDDHHmmss.SSS');
+      const d = new Date(fileStat.mtime);
+      const pad = (n, l=2) => String(n).padStart(l,'0');
+      const modificationTime = `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(),3)}`;
       return this.reply(213, modificationTime);
     })
-    .catch((err) => {
+  .catch((err) => {
       log.error(err);
       return this.reply(550, err.message);
     });

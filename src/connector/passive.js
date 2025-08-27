@@ -1,7 +1,6 @@
 const net = require('net');
 const tls = require('tls');
 const ip = require('../helpers/ip-wrapper');
-const Promise = require('bluebird');
 
 const Connector = require('./base');
 const errors = require('../errors');
@@ -16,16 +15,15 @@ class Passive extends Connector {
 
   waitForConnection({timeout = 5000, delay = 50} = {}) {
     if (!this.dataServer) return Promise.reject(new errors.ConnectorError('Passive server not setup'));
-
-    const checkSocket = () => {
-      if (this.dataServer && this.dataServer.listening && this.dataSocket && this.dataSocket.connected) {
-        return Promise.resolve(this.dataSocket);
-      }
-      return Promise.resolve().delay(delay)
-      .then(() => checkSocket());
-    };
-
-    return checkSocket().timeout(timeout);
+    return new Promise((resolve, reject) => {
+      const started = Date.now();
+      const poll = () => {
+        if (this.dataServer && this.dataServer.listening && this.dataSocket && this.dataSocket.connected) return resolve(this.dataSocket);
+        if (Date.now() - started >= timeout) return reject(new errors.ConnectorError('Passive data connection timeout'));
+        setTimeout(poll, delay);
+      };
+      poll();
+    });
   }
 
   setupServer() {

@@ -2,9 +2,8 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
 
-const Promise = require('bluebird');
 const net = require('net');
-const bunyan = require('bunyan');
+const pino = require('pino');
 
 const PassiveConnector = require('../../src/connector/passive');
 const {getNextPortFactory} = require('../../src/helpers/find-port');
@@ -15,7 +14,7 @@ describe('Connector - Passive //', function () {
     reply: () => Promise.resolve({}),
     close: () => Promise.resolve({}),
     encoding: 'utf8',
-    log: bunyan.createLogger({name: 'passive-test'}),
+  log: pino({name: 'passive-test', level: 'silent'}),
     commandSocket: {
       remoteAddress: '::ffff:127.0.0.1'
     },
@@ -27,7 +26,7 @@ describe('Connector - Passive //', function () {
   let sandbox;
 
   before(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
   });
 
   beforeEach(() => {

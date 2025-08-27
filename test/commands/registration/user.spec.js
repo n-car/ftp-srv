@@ -1,4 +1,3 @@
-const Promise = require('bluebird');
 const {expect} = require('chai');
 const sinon = require('sinon');
 
@@ -16,7 +15,7 @@ describe(CMD, function () {
   const cmdFn = require(`../../../src/commands/registration/${CMD.toLowerCase()}`).handler.bind(mockClient);
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     delete mockClient.username;
     mockClient.server.options = {};
@@ -86,7 +85,7 @@ describe(CMD, function () {
   it('test // unsuccessful | anonymous login fails', () => {
     mockClient.server.options = {anonymous: true};
     mockClient.login.restore();
-    sandbox.stub(mockClient, 'login').rejects(new Error('test'));
+  sandbox.stub(mockClient, 'login').rejects(new Error('test'));
 
     return cmdFn({log: mockLog, command: {arg: 'anonymous'}})
     .then(() => {

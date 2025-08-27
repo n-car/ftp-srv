@@ -1,5 +1,4 @@
 const _ = require('lodash');
-const moment = require('moment');
 const errors = require('../errors');
 
 const FORMATS = {
@@ -16,10 +15,16 @@ module.exports = function (fileStat, format = 'ls') {
 };
 
 function ls(fileStat) {
-  const now = moment.utc();
-  const mtime = moment.utc(new Date(fileStat.mtime));
-  const timeDiff = now.diff(mtime, 'months');
-  const dateFormat = timeDiff < 6 ? 'MMM DD HH:mm' : 'MMM DD  YYYY';
+  const now = new Date();
+  const mtimeDate = new Date(fileStat.mtime);
+  const monthsDiff = (now.getFullYear() - mtimeDate.getFullYear()) * 12 + (now.getMonth() - mtimeDate.getMonth());
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mon = monthNames[mtimeDate.getUTCMonth()];
+  const day = mtimeDate.getUTCDate();
+  const hours = String(mtimeDate.getUTCHours()).padStart(2,'0');
+  const mins = String(mtimeDate.getUTCMinutes()).padStart(2,'0');
+  const timeOrYear = monthsDiff < 6 ? `${hours}:${mins}` : `${mtimeDate.getUTCFullYear()}`;
+  const dateSegment = monthsDiff < 6 ? `${mon} ${String(day).padStart(2,'0')} ${timeOrYear}` : `${mon} ${String(day).padStart(2,'0')}  ${timeOrYear}`;
 
   return [
     fileStat.mode ? [
@@ -38,16 +43,17 @@ function ls(fileStat) {
     fileStat.uid || 1,
     fileStat.gid || 1,
     _.padStart(fileStat.size, 12),
-    _.padStart(mtime.format(dateFormat), 12),
+    _.padStart(dateSegment, 12),
     fileStat.name
   ].join(' ');
 }
 
 function ep(fileStat) {
+  const mtime = fileStat.mtime ? Math.floor(new Date(fileStat.mtime).getTime() / 1000) : null;
   const facts = _.compact([
     fileStat.dev && fileStat.ino ? `i${fileStat.dev.toString(16)}.${fileStat.ino.toString(16)}` : null,
     fileStat.size ? `s${fileStat.size}` : null,
-    fileStat.mtime ? `m${moment.utc(new Date(fileStat.mtime)).format('X')}` : null,
+    mtime !== null ? `m${mtime}` : null,
     fileStat.mode ? `up${(fileStat.mode & 4095).toString(8)}` : null,
     fileStat.isDirectory() ? '/' : 'r'
   ]).join(',');

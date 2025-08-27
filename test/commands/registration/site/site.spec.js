@@ -1,7 +1,6 @@
-const Promise = require('bluebird');
 const {expect} = require('chai');
 const sinon = require('sinon');
-const bunyan = require('bunyan');
+const pino = require('pino');
 
 const siteRegistry = require('../../../../src/commands/registration/site/registry');
 const FtpCommands = require('../../../../src/commands');
@@ -9,7 +8,7 @@ const FtpCommands = require('../../../../src/commands');
 const CMD = 'SITE';
 describe(CMD, function () {
   let sandbox;
-  const log = bunyan.createLogger({name: 'site-test'});
+  const log = pino({name: 'site-test', level: 'silent'});
   const mockClient = {
     reply: () => Promise.resolve(),
     commands: new FtpCommands()
@@ -17,7 +16,7 @@ describe(CMD, function () {
   const cmdFn = require(`../../../../src/commands/registration/${CMD.toLowerCase()}`).handler.bind(mockClient);
 
   beforeEach(() => {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
 
     sandbox.stub(mockClient, 'reply').resolves();
   });

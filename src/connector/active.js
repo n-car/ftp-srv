@@ -1,7 +1,6 @@
 const {Socket} = require('net');
 const tls = require('tls');
 const ip = require('../helpers/ip-wrapper');
-const Promise = require('bluebird');
 const Connector = require('./base');
 const {SocketError} = require('../errors');
 
@@ -12,22 +11,20 @@ class Active extends Connector {
   }
 
   waitForConnection({timeout = 5000, delay = 250} = {}) {
-    const checkSocket = () => {
-      if (this.dataSocket && this.dataSocket.connected) {
-        return Promise.resolve(this.dataSocket);
-      }
-      return Promise.resolve().delay(delay)
-      .then(() => checkSocket());
-    };
-
-    return checkSocket().timeout(timeout);
+    return new Promise((resolve, reject) => {
+      const started = Date.now();
+      const poll = () => {
+        if (this.dataSocket && this.dataSocket.connected) return resolve(this.dataSocket);
+        if (Date.now() - started >= timeout) return reject(new Error('Active data connection timeout'));
+        setTimeout(poll, delay);
+      };
+      poll();
+    });
   }
 
   setupConnection(host, port, family = 4) {
-    const closeExistingServer = () => Promise.resolve(
-      this.dataSocket ? this.dataSocket.destroy() : undefined);
-
-    return closeExistingServer()
+  if (this.dataSocket) this.dataSocket.destroy();
+  return Promise.resolve()
     .then(() => {
       if (!ip.isEqual(this.connection.commandSocket.remoteAddress, host)) {
         throw new SocketError('The given address is not yours', 500);
@@ -47,7 +44,7 @@ class Active extends Connector {
           this.dataSocket = secureSocket;
         }
         this.dataSocket.connected = true;
-      });
+  });
     });
   }
 }

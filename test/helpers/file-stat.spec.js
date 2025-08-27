@@ -1,6 +1,5 @@
 const {expect} = require('chai');
 const sinon = require('sinon');
-const moment = require('moment');
 
 const fileStat = require('../../src/helpers/file-stat');
 const errors = require('../../src/errors');
@@ -9,7 +8,7 @@ describe('helpers // file-stat', function () {
   let sandbox;
 
   before(function () {
-    sandbox = sinon.sandbox.create().usingPromise(Promise);
+  sandbox = sinon.sandbox.create();
   });
   afterEach(function () {
     sandbox.restore();
@@ -55,13 +54,10 @@ describe('helpers // file-stat', function () {
 
   describe('format - ls //', function () {
     it('formats correctly', () => {
-      const momentStub = sandbox.stub(moment, 'utc').callThrough();
-      momentStub.onFirstCall().callsFake(function () {
-        return moment.utc(new Date('Sept 10 2016'));
-      });
-
+      // Use a current date more than 6 months after Oct 2017 so output shows year instead of time
+      sandbox.stub(Date, 'now').returns(new Date('Sept 10 2018').getTime());
       const format = fileStat(STAT, 'ls');
-      expect(format).to.equal('-rwxrwxrwx 1 85 100          527 Oct 10 23:24 test1');
+      expect(format).to.equal('-rwxrwxrwx 1 85 100          527 Oct 10  2017 test1');
     });
 
     it('formats correctly for files over 6 months old', () => {

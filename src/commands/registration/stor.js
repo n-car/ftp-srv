@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+// Bluebird removed
 
 module.exports = {
   directive: 'STOR',
@@ -9,9 +9,9 @@ module.exports = {
     const append = command.directive === 'APPE';
     const fileName = command.arg;
 
-    return this.connector.waitForConnection()
-    .tap(() => this.commandSocket.pause())
-    .then(() => Promise.try(() => this.fs.write(fileName, {append, start: this.restByteCount})))
+  return this.connector.waitForConnection()
+  .then(() => { this.commandSocket.pause(); })
+  .then(() => Promise.resolve().then(() => this.fs.write(fileName, {append, start: this.restByteCount})))
     .then((fsResponse) => {
       let {stream, clientPath} = fsResponse;
       if (!stream && !clientPath) {
@@ -48,15 +48,11 @@ module.exports = {
 
       this.restByteCount = 0;
 
-      return this.reply(150).then(() => this.connector.socket && this.connector.socket.resume())
-      .then(() => Promise.all([streamPromise, socketPromise]))
-      .tap(() => this.emit('STOR', null, serverPath))
+  return this.reply(150).then(() => { this.connector.socket && this.connector.socket.resume(); })
+  .then(() => Promise.all([streamPromise, socketPromise]))
+  .then(() => { this.emit('STOR', null, serverPath); })
       .then(() => this.reply(226, clientPath))
       .then(() => stream.destroy && stream.destroy());
-    })
-    .catch(Promise.TimeoutError, (err) => {
-      log.error(err);
-      return this.reply(425, 'No connection established');
     })
     .catch((err) => {
       log.error(err);

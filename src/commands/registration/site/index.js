@@ -1,4 +1,4 @@
-const Promise = require('bluebird');
+// Bluebird removed
 const _ = require('lodash');
 
 const registry = require('./registry');

@@ -1,5 +1,4 @@
 const _ = require('lodash');
-const Promise = require('bluebird');
 
 const REGISTRY = require('./registry');
 
@@ -67,7 +66,7 @@ class FtpCommands {
     }
 
     const handler = commandRegister.handler.bind(this.connection);
-    return Promise.resolve(handler({log, command, previous_command: this.previousCommand}))
+  return Promise.resolve(handler({log, command, previous_command: this.previousCommand}))
     .then(() => {
       this.previousCommand = _.clone(command);
     });
