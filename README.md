@@ -4,44 +4,44 @@
   </a>
 </p>
 
-
 <p align="center">
-  Modern, extensible FTP Server
+  Modern, extensible FTP / FTPS server for Node.js
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/ftp-srv">
-    <img alt="npm" src="https://img.shields.io/npm/dm/ftp-srv.svg?style=for-the-badge" />
+  <a href="https://www.npmjs.com/package/@n-car/ftp-srv">
+    <img alt="npm" src="https://img.shields.io/npm/v/@n-car/ftp-srv.svg?style=for-the-badge" />
   </a>
-
-  <a href="https://circleci.com/gh/autovance/workflows/ftp-srv/tree/master">
-    <img alt="circleci" src="https://img.shields.io/circleci/project/github/autovance/ftp-srv/master.svg?style=for-the-badge" />
+  <a href="https://www.npmjs.com/package/@n-car/ftp-srv">
+    <img alt="downloads" src="https://img.shields.io/npm/dm/@n-car/ftp-srv.svg?style=for-the-badge" />
   </a>
 </p>
 
 ---
 
 ## Overview
-`@n-car/ftp-srv` è un fork mantenuto di `ftp-srv` con focus su:
-* sicurezza (rimozione dipendenze vulnerabili/transitive non manutenute)
-* aggiornamento dipendenze (logger Pino, rimozione Bluebird & moment)
-* supporto esclusivo a Node >= 20
-* compatibilità API con l'upstream (salvo feature legate alle dipendenze rimosse)
+`@n-car/ftp-srv` is an actively maintained fork of the original `ftp-srv` with a focus on:
+* Security: removal / refresh of vulnerable or unmaintained transitive dependencies
+* Modernization: dropped Bluebird & moment, updated logger to Pino
+* Maintenance: refreshed linting & tests (Mocha/Sinon), sandboxed tests, updated tooling
+* Runtime baseline: Node.js >= 20 only
+* API compatibility: original API retained where dependency removals did not force changes
 
-Continua a fornire un server FTP moderno ed estensibile, semplice ma configurabile.
+Goal: a lean, reliable, promise‑based FTP(S) server staying close to upstream semantics while current and secure.
 
 ## Features
-- Extensible [file systems](#file-system) per connection
-- Passive and active transfers
-- [Explicit](https://en.wikipedia.org/wiki/FTPS#Explicit) & [Implicit](https://en.wikipedia.org/wiki/FTPS#Implicit) TLS connections
-- Promise based API
+- Extensible per‑connection [file systems](#file-system)
+- Passive & active transfers
+- [Explicit](https://en.wikipedia.org/wiki/FTPS#Explicit) and [Implicit](https://en.wikipedia.org/wiki/FTPS#Implicit) TLS
+- Native promise API (async/await)
+- Pluggable logging (Pino by default)
 
 ## Install
 ```bash
 npm install @n-car/ftp-srv --save
 ```
 
-Migrazione dall'upstream:
+Migration from upstream:
 ```bash
 npm uninstall ftp-srv
 npm install @n-car/ftp-srv --save
@@ -50,7 +50,7 @@ npm install @n-car/ftp-srv --save
 ## Usage
 
 ```js
-// Quick start (crea un server FTP attivo)
+// Quick start (create a simple anonymous FTP server)
 const { FtpSrv } = require('@n-car/ftp-srv');
 
 const port=21;
@@ -84,7 +84,7 @@ _Note:_ The hostname must be the external IP address to accept external connecti
 __Default:__ `"ftp://127.0.0.1:21"`
 
 #### `pasv_url`
-Il server fornisce un indirizzo IP al client quando riceve il comando `PASV` durante l'handshake per una connessione passiva. Riferimento [PASV verb](https://cr.yp.to/ftp/retr.html#pasv). Può essere una delle due opzioni:
+Address provided to the client in response to the `PASV` verb (see [PASV reference](https://cr.yp.to/ftp/retr.html#pasv)). Two options:
 - A function which takes one parameter containing the remote IP address of the FTP client. This can be useful when the user wants to return a different IP address depending if the user is connecting from Internet or from an LAN address.
 Example:
  ```js
@@ -169,7 +169,7 @@ __Allowable values:__
     - Only one argument is passed in: a node [file stat](https://nodejs.org/api/fs.html#fs_class_fs_stats) object with additional file `name` parameter
 
 #### `log`
-Istanza logger opzionale. Il fork usa [`pino`](https://github.com/pinojs/pino) come logger predefinito (creato automaticamente se non fornito).
+Optional logger instance. A [`pino`](https://github.com/pinojs/pino) logger is created if not provided.
 
 #### `timeout`
 Sets the timeout (in ms) after that an idle connection is closed by the server  
@@ -177,7 +177,7 @@ __Default:__ `0`
 
 ## CLI
 
-Il pacchetto include una CLI.
+The package ships with a small CLI.
 
 ```bash
 $ ftp-srv [url] [options]
@@ -341,23 +341,23 @@ Occurs when a file is renamed.
 `error` if successful, will be `null`  
 `fileName` name of the file that was renamed
 
-## Requisiti runtime
+## Runtime Requirements
 
 Node.js >= 20.
 
 ## Supported Commands
 
-Vedi il [command registry](src/commands/registration) per la lista completa.
+See the [command registry](src/commands/registration) for the full list.
 
-## Migrazione dal pacchetto originale
+## Migration from Original Package
 
-1. Disinstalla: `npm uninstall ftp-srv`.
-2. Installa il fork: `npm install @n-car/ftp-srv --save`.
-3. Aggiorna gli import: `require('ftp-srv')` -> `const { FtpSrv } = require('@n-car/ftp-srv')`.
-4. Logger: se passavi un'istanza Bunyan, sostituiscila con Pino o ometti l'opzione `log`.
-5. Rimuovi uso diretto di Bluebird/moment nel tuo codice (non più presenti come dipendenze transitivamente utili).
-6. Verifica di essere su Node 20 o superiore.
-7. Testa i percorsi che facevano affidamento su `Promise.TimeoutError` (ora normalizzato ad `Error('TimeoutError')` se necessario appoggiarsi a quel testo).
+1. Uninstall: `npm uninstall ftp-srv`
+2. Install fork: `npm install @n-car/ftp-srv --save`
+3. Update imports: `require('ftp-srv')` -> `const { FtpSrv } = require('@n-car/ftp-srv')`
+4. Logging: if you used a Bunyan logger, replace with Pino or omit `log`
+5. Remove any reliance on Bluebird / moment (no longer present)
+6. Ensure Node.js 20+
+7. If checking `Promise.TimeoutError`, expect plain `Error('TimeoutError')`
 
 ## File System
 The default [file system](src/fs.js) can be overwritten to use your own implementation.  
@@ -437,8 +437,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-This software is licensed under the MIT Licence. See [LICENSE](LICENSE).
+MIT – see [LICENSE](LICENSE).
 
 ## References
 
-- [https://cr.yp.to/ftp.html](https://cr.yp.to/ftp.html)
+- https://cr.yp.to/ftp.html
