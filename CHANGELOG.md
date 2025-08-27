@@ -1,3 +1,14 @@
+# 5.1.0 - 2025-08-27
+### Maintenance / Tooling
+- Dev toolchain upgrade: ESLint 9 (flat config), Mocha 11, Sinon 21, Commitlint 19, Semantic-Release latest.
+- Migrated all tests from deprecated `sinon.sandbox.create()` to `sinon.createSandbox()`; removed `.usingPromise` usage.
+- Added flat config `eslint.config.js` and removed legacy `eslintConfig` + `.eslintignore` (ignored paths migrated).
+- Minor test refactors for lint (unused vars) and stabilized cleanup logic.
+- No runtime code changes besides prior fs async modernization; public API unchanged.
+
+### Notes
+- Version bump minor (5.0.x -> 5.1.0) because internal tooling changes may affect contributors (new lint rules) though consumer API is stable.
+
 # 5.0.0-fork.1 - 2025-08-27
 ### Maintenance
 - Removed legacy dependencies `bluebird` and `moment` from runtime e test suite. Tutti i flussi async ora usano solo Promises native; formattazione date/tempo reimplementata con API `Date`.
