@@ -1,7 +1,7 @@
 const ipaddr = require('ipaddr.js');
 
 function parse(address){
-  try { return ipaddr.parse(address); } catch (e) { return null; }
+  try { return ipaddr.parse(address); } catch { return null; }
 }
 
 function sameIPv4(a,b){
